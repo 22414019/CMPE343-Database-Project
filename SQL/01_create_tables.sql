@@ -61,11 +61,11 @@ CREATE TABLE Audience
 -- here ticket is a weak entity 
 --it has 2 primary keys , but one of them is FK as well
 CREATE TABLE Ticket
-    (Concert_ID  INT(15)  PRIMARY KEY,
-     Ticket_Number INT(15) PRIMARY KEY,
-     Ticket_Type   VARCHAR2(20)   DEFAULT 'Standard'  CHECK (Ticket_Type IN ('Standard', 'VIP', 'Student')),
-     Ticket_Price        DECIMAL(8,2)   CHECK (Ticket_Price >= 0),
-     Audience_ID    INT(15)       NOT NULL,
+    (Concert_ID  INT  PRIMARY KEY,
+     Ticket_Number INT PRIMARY KEY,
+     Ticket_Type   VARCHAR(20)   DEFAULT 'Standard'  CHECK (Ticket_Type IN ('Standard', 'VIP', 'Student')),
+     Ticket_Price   DECIMAL(8,2)   CHECK (Ticket_Price >= 0),
+     Audience_ID    INT   NOT NULL,
 FOREIGN KEY (Concert_ID) REFERENCES Concert(Concert_ID),
 FOREIGN KEY (Audience_ID) REFERENCES Audience(Audience_ID));
 
