@@ -206,5 +206,3 @@ DELETE FROM Ticket
 WHERE Concert_ID = 10 AND Ticket_Number = 3;
 
 SELECT * FROM Ticket;
-
--- End of DML
