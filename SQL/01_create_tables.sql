@@ -1,16 +1,19 @@
 --     بسم الله الرحمن الرحيم 
---  Strong entity: Artist / Singer
---    Company_ID is NOT NULL because every artist is represented by a
---    company (total participation).
 
+DROP TABLE IF EXISTS Ticket, Concert, Audience, Stage, Artist, Music_Company CASCADE;
+
+--Company_ID is NOT NULL because every artist is represented by a
+--company (total participation).
 -- Music Company is a stong entity
+
 CREATE TABLE Music_Company
     (Company_ID          INT PRIMARY KEY,
      Company_Name        VARCHAR(50)   NOT NULL,
      Telephone_Number    VARCHAR(20) NOT NULL,
      Email               VARCHAR(60) NOT NULL,
-CONSTRAINT Music_Company UNIQUE (Company_Name));
+CONSTRAINT UQ_Company_Name UNIQUE (Company_Name));
 
+--  Strong entity: Artist / Singer
 
 CREATE TABLE Artist
     (Artist_ID           INT  PRIMARY KEY,
@@ -61,11 +64,14 @@ CREATE TABLE Audience
 -- here ticket is a weak entity 
 --it has 2 primary keys , but one of them is FK as well
 CREATE TABLE Ticket
-    (Concert_ID  INT  PRIMARY KEY,
-     Ticket_Number INT PRIMARY KEY,
-     Ticket_Type   VARCHAR(20)   DEFAULT 'Standard'  CHECK (Ticket_Type IN ('Standard', 'VIP', 'Student')),
-     Ticket_Price   DECIMAL(8,2)   CHECK (Ticket_Price >= 0),
+    (Concert_ID  INT  NOT NULL,
+     Ticket_Number INT NOT NULL,
+     Ticket_Type   VARCHAR(20)   DEFAULT 'Standard'  
+        CHECK (Ticket_Type IN ('Standard', 'VIP', 'Student')),
+     Ticket_Price   DECIMAL(8,2)   
+        CHECK (Ticket_Price >= 0),
      Audience_ID    INT   NOT NULL,
+PRIMARY KEY (Concert_ID,Ticket_Number),
 FOREIGN KEY (Concert_ID) REFERENCES Concert(Concert_ID),
 FOREIGN KEY (Audience_ID) REFERENCES Audience(Audience_ID));
 
