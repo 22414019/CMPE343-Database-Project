@@ -1,6 +1,6 @@
 SELECT Concert_ID,
        Ticket_Number,
-       Ticket_Type AS `Ticket Category`,
+       Ticket_Type AS Ticket_Category,
        Ticket_Price + 15.00 AS Total_With_Fee
 FROM Ticket
 WHERE Ticket_Type IN ('VIP', 'Student')
@@ -71,7 +71,7 @@ SELECT Concert_ID,
        Ticket_Number,
        Ticket_Price,
        ROUND(Ticket_Price * 1.075, 2) AS Rounded_With_Tax,
-       TRUNCATE(Ticket_Price * 1.075, 2) AS Truncated_With_Tax,
+       TRUNC(Ticket_Price * 1.075, 2) AS Truncated_With_Tax,
        MOD(Ticket_Number, 2) AS Ticket_Parity
 FROM Ticket
 ORDER BY Concert_ID, Ticket_Number;
@@ -90,11 +90,11 @@ ORDER BY Concert_Date, Start_Time;
 SELECT Concert_ID,
        Concert_Name,
        Concert_Date,
-       YEAR(Concert_Date) AS Concert_Year,
-       MONTH(Concert_Date) AS Concert_Month,
-       DAY(Concert_Date) AS Concert_Day,
-       WEEKOFYEAR(Concert_Date) AS Concert_Week,
-       DATEDIFF(Concert_Date, DATE '2027-06-01') AS Days_From_June_1
+       EXTRACT(YEAR  FROM Concert_Date)::INT AS Concert_Year,
+       EXTRACT(MONTH FROM Concert_Date)::INT AS Concert_Month,
+       EXTRACT(DAY   FROM Concert_Date)::INT AS Concert_Day,
+       EXTRACT(WEEK  FROM Concert_Date)::INT AS Concert_Week,
+       Concert_Date - DATE '2027-06-01'      AS Days_From_June_1
 FROM Concert
 ORDER BY Concert_Date;
 
@@ -102,7 +102,7 @@ ORDER BY Concert_Date;
 SELECT Concert_ID,
        Concert_Name,
        Concert_Date,
-       SUBDATE(Concert_Date, INTERVAL 3 DAY) AS Preparation_Date,
+       Concert_Date - INTERVAL '3 days' AS Preparation_Date,
        Start_Time
 FROM Concert
 WHERE Concert_Date IS NOT NULL
@@ -154,13 +154,13 @@ ORDER BY Audience_ID, Concert_ID, Ticket_Number;
 SELECT t.Concert_ID,
        t.Ticket_Number,
        UPPER(t.Ticket_Type) AS Ticket_Tier,
-       CONCAT('$', FORMAT(t.Ticket_Price, 2)) AS Formatted_Price,
+       CONCAT('$', TO_CHAR(t.Ticket_Price, 'FM999,999,990.00')) AS Formatted_Price,
        CONCAT(au.First_Name, ' ', au.Last_Name) AS Attendee_Name,
        c.Concert_Name,
        CONCAT(ar.First_Name, ' ', ar.Last_Name) AS Headliner,
        s.Stage_Name
 FROM Ticket t
-INNER JOIN Audience au
+INNER JOIN Audience au  
     ON t.Audience_ID = au.Audience_ID
 INNER JOIN Concert c
     ON t.Concert_ID = c.Concert_ID
