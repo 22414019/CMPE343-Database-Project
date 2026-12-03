@@ -1,19 +1,11 @@
-SELECT Concert_ID,
-       Ticket_Number,
-       Ticket_Type AS Ticket_Category,
-       Ticket_Price + 15.00 AS Total_With_Fee
-FROM Ticket
-WHERE Ticket_Type IN ('VIP', 'Student')
-  AND Ticket_Price BETWEEN 30.00 AND 150.00
-ORDER BY Total_With_Fee DESC, Concert_ID ASC;
-
-
+-- Q1: Lists each distinct concert date except 2027-06-15, sorted from earliest to latest.
 SELECT DISTINCT Concert_Date
 FROM Concert
 WHERE Concert_Date <> DATE '2027-06-15'
 ORDER BY Concert_Date ASC;
 
 
+-- Q2: Finds artists whose last name has 'a' as its second letter and whose profession contains 'Rapper' (LIKE with _ and % wildcards).
 SELECT Artist_ID,
        First_Name,
        Last_Name,
@@ -23,6 +15,7 @@ WHERE Last_Name LIKE '_a%'
   AND Profession_Skills LIKE '%Rapper%';
 
 
+-- Q3: Shows tickets that are VIP or cost less than $40, skipping tickets with no price.
 SELECT Concert_ID,
        Ticket_Number,
        Ticket_Type,
@@ -33,6 +26,7 @@ WHERE Ticket_Price IS NOT NULL
 ORDER BY Concert_ID, Ticket_Number;
 
 
+-- Q4: Shows concerts that are NOT on stages 2 or 4 and whose ID is NOT between 3 and 7, ordered by date and start time.
 SELECT Concert_ID,
        Concert_Name,
        Concert_Date,
@@ -43,6 +37,7 @@ WHERE Stage_ID NOT IN (2, 4)
 ORDER BY Concert_Date, Start_Time;
 
 
+-- Q5: Formats the names of DJ artists: capitalises first and last name (UPPER, LOWER, SUBSTR, CONCAT), upper-cases the song title and lower-cases the profession.
 SELECT Artist_ID,
        CONCAT(
            UPPER(SUBSTR(First_Name, 1, 1)),
@@ -57,16 +52,19 @@ FROM Artist
 WHERE LOWER(Profession_Skills) LIKE '%dj%';
 
 
+-- Q6: Cleans and formats stage data: TRIM the name, REPLACE 'Festival Area' with 'Zone', zero-pad the capacity to 6 digits (LPAD),
+-- build an 8-character preview code (RPAD) and count the name length (CHAR_LENGTH). Largest stage first.
 SELECT Stage_ID,
        TRIM(BOTH ' ' FROM Stage_Name) AS Clean_Stage_Name,
        REPLACE(Location, 'Festival Area', 'Zone') AS Short_Location,
-       LPAD(CAST(Capacity AS CHAR), 6, '0') AS Padded_Capacity,
+       LPAD(CAST(Capacity AS VARCHAR), 6, '0') AS Padded_Capacity,
        RPAD(SUBSTR(Stage_Name, 1, 8), 10, '.') AS Preview_Code,
        CHAR_LENGTH(Stage_Name) AS Name_Length
 FROM Stage
 ORDER BY Capacity DESC;
 
 
+-- Q7: Calculates each ticket price with 7.5% tax, rounded (ROUND) and truncated (TRUNC) to 2 decimals, plus the ticket number parity (MOD: 0 = even, 1 = odd).
 SELECT Concert_ID,
        Ticket_Number,
        Ticket_Price,
@@ -77,16 +75,18 @@ FROM Ticket
 ORDER BY Concert_ID, Ticket_Number;
 
 
+-- Q8: Date arithmetic on concerts: days from today until the concert, the date one week after it, and the concert duration in minutes.
 SELECT Concert_ID,
        Concert_Name,
        Concert_Date,
-       DATEDIFF(Concert_Date, CURDATE()) AS Days_Until_Concert,
-       DATE_ADD(Concert_Date, INTERVAL 7 DAY) AS One_Week_After_Concert,
-       TIMESTAMPDIFF(MINUTE, Start_Time, End_Time) AS Duration_Minutes
+       (Concert_Date - CURRENT_DATE) AS Days_Until_Concert,
+       (Concert_Date + INTERVAL '7 day')::date AS One_Week_After_Concert,
+       (EXTRACT(EPOCH FROM (End_Time - Start_Time)) / 60)::int AS Duration_Minutes
 FROM Concert
 ORDER BY Concert_Date, Start_Time;
 
 
+-- Q9: Splits each concert date into year, month, day and week number (EXTRACT) and counts the days since June 1, 2027.
 SELECT Concert_ID,
        Concert_Name,
        Concert_Date,
@@ -99,6 +99,7 @@ FROM Concert
 ORDER BY Concert_Date;
 
 
+-- Q10: Calculates a preparation date 3 days before each concert, ordered from the earliest preparation date.
 SELECT Concert_ID,
        Concert_Name,
        Concert_Date,
@@ -109,6 +110,7 @@ WHERE Concert_Date IS NOT NULL
 ORDER BY Preparation_Date ASC;
 
 
+-- Q11: Concert line-up: joins Concert, Artist and Stage to show who performs, which song and on which stage, ordered by date and time.
 SELECT c.Concert_ID,
        c.Concert_Name,
        c.Concert_Date,
@@ -125,6 +127,7 @@ INNER JOIN Stage s
 ORDER BY c.Concert_Date, c.Start_Time;
 
 
+-- Q12: Joins Artist, Music_Company and Stage on Company_ID (JOIN ... USING) to show each artist with their company's stage and its capacity.
 SELECT Artist_ID,
        CONCAT(First_Name, ' ', Last_Name) AS Artist_Name,
        Company_ID,
@@ -139,6 +142,7 @@ INNER JOIN Stage
 ORDER BY Company_ID, Artist_ID;
 
 
+-- Q13: Shows which audience member holds which ticket, using NATURAL JOIN on the common column Audience_ID.
 SELECT Audience_ID,
        First_Name,
        Last_Name,
@@ -151,6 +155,7 @@ NATURAL JOIN Ticket
 ORDER BY Audience_ID, Concert_ID, Ticket_Number;
 
 
+-- Q14: Joins Ticket, Audience, Concert, Artist and Stage to list tickets that cost $50 or more with a formatted price ($ and thousands separator), the attendee, the concert, the headliner and the stage.
 SELECT t.Concert_ID,
        t.Ticket_Number,
        UPPER(t.Ticket_Type) AS Ticket_Tier,
@@ -172,6 +177,7 @@ WHERE t.Ticket_Price >= 50.00
 ORDER BY t.Concert_ID, t.Ticket_Number;
 
 
+-- Q15: Builds a stage tag for each artist from the first 6 letters of the last name plus the song title with underscores, in upper case, and shows the song title length.
 SELECT Artist_ID,
        UPPER(
            CONCAT(
@@ -183,3 +189,14 @@ SELECT Artist_ID,
        CHAR_LENGTH(Song_Title) AS Song_Title_Length
 FROM Artist
 ORDER BY Artist_ID;
+
+
+-- Q16: Lists VIP and Student tickets priced between $30 and $150 and adds a $15 service fee, sorted by the highest total first.
+SELECT Concert_ID,
+       Ticket_Number,
+       Ticket_Type AS Ticket_Category,
+       Ticket_Price + 15.00 AS Total_With_Fee
+FROM Ticket
+WHERE Ticket_Type IN ('VIP', 'Student')
+  AND Ticket_Price BETWEEN 30.00 AND 150.00
+ORDER BY Total_With_Fee DESC, Concert_ID ASC;
