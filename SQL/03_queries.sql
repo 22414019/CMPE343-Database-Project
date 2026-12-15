@@ -200,3 +200,14 @@ FROM Ticket
 WHERE Ticket_Type IN ('VIP', 'Student')
   AND Ticket_Price BETWEEN 30.00 AND 150.00
 ORDER BY Total_With_Fee DESC, Concert_ID ASC;
+
+
+-- Q17: Shows tickets priced above the overall average ticket price.
+SELECT Concert_ID,
+       Ticket_Number,
+       Ticket_Type,
+       Ticket_Price
+FROM   Ticket
+WHERE  Ticket_Price >
+       (SELECT AVG(Ticket_Price)
+        FROM   Ticket);
