@@ -29,7 +29,7 @@ Constraints used: `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`, `DEFAULT`, `N
 
 1. Create a project on [Supabase](https://supabase.com) and open the **SQL Editor**.
 2. Run the DDL script first, then the DML script (parent tables are inserted before child tables).
-3. Run the queries; each one is numbered (`-- Q1` … `-- Q16`) with a short explanation.
+3. Run the queries; each one is numbered (`-- Q1` … `-- Q17`) with a short explanation.
 
 ## Team
 
