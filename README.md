@@ -38,7 +38,7 @@ Constraints used: `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`, `DEFAULT`, `N
 | Ahmed Elhassan | 22412998 | SQL queries |
 | Diaaldin Ahmed | 22313673 | Documentation |
 | Ohida Almakashir | 22322804 | DML |
-| Omar Gliwan | 22414019 | Documentation |
+| Omar Gliwan | 22414019 |Tested the SQL code  and took the screenshots |
 | Mohammed Hassan | 22327434 | DDL |
 
 ## AI usage
